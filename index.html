@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>SIMBU RUN - Endless Cat Runner</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <!-- Background Outer Wrapper for desktop centering -->
+    <div class="desktop-bg">
+      
+      <!-- Decorative Environment Labels -->
+      <div class="decorative-labels">
+        <div>RESOLUTION: 540x960 (SCALED)</div>
+        <div>ENV: JUNGLE_TEMPLE_01</div>
+        <div>CHAR: SIMBU_FELINE_V1</div>
+      </div>
+
+      <div class="game-wrapper">
+        
+        <!-- Game Container locked to 9:16 aspect ratio -->
+        <div id="gameContainer" class="game-container">
+          
+          <!-- Immersive Parallax Ambient Background Rings for Menu UI depth -->
+          <div class="ambient-scenery-overlay pointer-events-none">
+            <div class="ambient-orb orb-1"></div>
+            <div class="ambient-orb orb-2"></div>
+            <div class="ambient-orb orb-3"></div>
+            <!-- Floating Sparkles -->
+            <div class="floater sparkle-1"></div>
+            <div class="floater sparkle-2"></div>
+            <div class="floater sparkle-3"></div>
+          </div>
+
+          <!-- High-performance gameplay Render Canvas -->
+          <canvas id="gameCanvas" width="540" height="960"></canvas>
+          
+          <!-- UI Overlay Layer (Crisp typography & controls) -->
+          <div id="uiOverlay" class="ui-overlay">
+            
+            <!-- 1. SPLASH SCREEN -->
+            <div id="screenSplash" class="screen-overlay active">
+              <div class="splash-header animate-float">
+                <h1 class="game-title">SIMBU<br/><span class="text-orange">RUN</span></h1>
+                <p class="game-author">Game by <span class="author-name">TANISHQ</span></p>
+              </div>
+              
+              <!-- Canvas-like or CSS-based cat character rendering area on splash screen -->
+              <div class="splash-character-container">
+                <canvas id="splashCatCanvas" width="200" height="200"></canvas>
+              </div>
+              
+              <div class="splash-controls">
+                <button id="btnStartGame" class="btn-primary pulse-anim">START GAME</button>
+                <button id="btnShowInstructions" class="btn-secondary">HOW TO PLAY</button>
+              </div>
+              
+              <div class="splash-footer">
+                <p class="sound-notice">🔊 Tap to enable cute synthesizer sounds</p>
+              </div>
+            </div>
+
+            <!-- 2. INSTRUCTIONS SCREEN -->
+            <div id="screenInstructions" class="screen-overlay hidden">
+              <div class="overlay-card">
+                <h2 class="card-title">HOW TO PLAY</h2>
+                
+                <div class="instruction-list">
+                  <div class="inst-item">
+                    <span class="inst-key">◀️ ▶️</span>
+                    <span class="inst-desc">Swipe left/right (or press Keyboard Arrow Keys) to change lanes.</span>
+                  </div>
+                  <div class="inst-item">
+                    <span class="inst-key">▲</span>
+                    <span class="inst-desc">Swipe up (or press Space / Up Key) to JUMP over logs and fire pits.</span>
+                  </div>
+                  <div class="inst-item">
+                    <span class="inst-key">▼</span>
+                    <span class="inst-desc">Swipe down (or press Down Key) to SLIDE under low branches.</span>
+                  </div>
+                  <div class="inst-item">
+                    <div class="collectible-chips">
+                      <span class="badge coin">🐟 Gold Fish (Coins)</span>
+                      <span class="badge gem">💎 Gems (+Points)</span>
+                      <span class="badge relic">👑 Relics (Large Boost)</span>
+                    </div>
+                  </div>
+                  <div class="powerup-chips">
+                    <div class="p-chip"><span class="icon">🛡️</span> Shield</div>
+                    <div class="p-chip"><span class="icon">🧲</span> Magnet</div>
+                    <div class="p-chip"><span class="icon">⚡</span> Speed</div>
+                    <div class="p-chip"><span class="icon">⭐</span> Double</div>
+                  </div>
+                </div>
+                
+                <button id="btnBackToSplash" class="btn-primary mt-4">GOT IT!</button>
+              </div>
+            </div>
+
+            <!-- 3. RUNNING HUD (Heads-Up Display) -->
+            <div id="hud" class="hud hidden">
+              <!-- Top Row Stats -->
+              <div class="hud-top">
+                <div class="hud-stat-box lives-box">
+                  <span id="playerLives" class="heart-icon">❤️ ❤️ ❤️</span>
+                </div>
+                
+                <div class="hud-level-box">
+                  <div id="hudLevelName" class="level-name">Jungle Temple</div>
+                  <div id="hudLevelNum" class="level-badge font-mono">1/5</div>
+                </div>
+                
+                <div class="hud-stat-box">
+                  <button id="btnPause" class="btn-pause">⏸️</button>
+                </div>
+              </div>
+
+              <!-- Points row -->
+              <div class="hud-stats">
+                <div class="stat">
+                  <span class="stat-label">SCORE</span>
+                  <span id="playerScore" class="stat-val font-mono">00000</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">🐟 COINS</span>
+                  <span id="playerCoins" class="stat-val font-mono">000</span>
+                </div>
+              </div>
+
+              <!-- Power-ups indicators -->
+              <div id="powerupContainer" class="powerup-timers">
+                <!-- Timers added dynamically by js e.g. magnet, shield -->
+              </div>
+              
+              <!-- Immersive On-Screen Bottom Controls Footer -->
+              <div class="touch-controller">
+                <div class="controller-row main-ctrls-immersive">
+                  <button id="ctrlLeft" class="ctrl-btn-immersive left-btn" aria-label="Move Left">
+                    <div class="arrow-icon-left"></div>
+                  </button>
+                  <button id="ctrlRight" class="ctrl-btn-immersive right-btn" aria-label="Move Right">
+                    <div class="arrow-icon-right"></div>
+                  </button>
+                  <button id="ctrlJump" class="ctrl-btn-immersive jump-btn" aria-label="Jump">
+                    <span class="btn-label">Jump</span>
+                    <div class="arrow-icon-up"></div>
+                  </button>
+                  <button id="ctrlSlide" class="ctrl-btn-immersive slide-btn" aria-label="Slide">
+                    <span class="btn-label">Slide</span>
+                    <div class="arrow-icon-down"></div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. PAUSE OVERLAY -->
+            <div id="screenPause" class="screen-overlay hidden bg-blur">
+              <div class="overlay-card pause-card text-center">
+                <h2 class="card-title big">PAUSED</h2>
+                <p class="pause-text">Taking a cat nap? 🐾</p>
+                <div class="menu-buttons">
+                  <button id="btnResume" class="btn-primary">RESUME</button>
+                  <button id="btnRestartFromPause" class="btn-secondary">RESTART</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. LEVEL UP TRANSITION SCREEN -->
+            <div id="screenLevelUp" class="screen-overlay hidden level-up-screen">
+              <div class="level-up-banner">
+                <h1 class="level-up-title animate-bounce">LEVEL UP!</h1>
+                <div id="levelUpName" class="level-up-env-name">Crystal Cave</div>
+                <p class="level-up-sub">Speed has increased! Hold on tight! 🐈💨</p>
+              </div>
+            </div>
+
+            <!-- 6. GAME OVER SCREEN -->
+            <div id="screenGameOver" class="screen-overlay hidden bg-dark">
+              <div class="game-over-header text-center">
+                <h1 class="game-over-title">GAME OVER</h1>
+                <p id="gameOverMsg" class="sub">Simbu got too dizzy! 😿</p>
+              </div>
+              
+              <!-- Canvas area to render dizzy blinking cat -->
+              <div class="game-over-character">
+                <canvas id="gameOverCatCanvas" width="160" height="160"></canvas>
+              </div>
+
+              <div class="stats-card">
+                <div class="stat-row">
+                  <span>FINAL SCORE</span>
+                  <span id="goFinalScore" class="font-mono font-bold text-yellow-300">0</span>
+                </div>
+                <div class="stat-row">
+                  <span>COINS COLLECTED</span>
+                  <span id="goFinalCoins" class="font-mono text-cyan-300">0</span>
+                </div>
+                <div id="goNewHighScoreBox" class="high-score-badge hidden text-center blink-slow">
+                  🎉 NEW HIGH SCORE! 🎉
+                </div>
+                <div class="stat-row border-t border-gray-700 pt-2 mt-2">
+                  <span>HIGH SCORE</span>
+                  <span id="goHighScore" class="font-mono">0</span>
+                </div>
+              </div>
+
+              <div class="menu-buttons p-4">
+                <button id="btnPlayAgain" class="btn-primary">PLAY AGAIN</button>
+              </div>
+            </div>
+
+            <!-- 7. VICTORY SCREEN -->
+            <div id="screenVictory" class="screen-overlay hidden bg-victory">
+              <div class="victory-header text-center animate-bounce">
+                <h1 class="victory-title">CONGRATULATIONS!</h1>
+                <p class="victory-sub">You helped Meow escape all the temples! 🏆🐈</p>
+              </div>
+              
+              <!-- Canvas area to render dancing victory cat -->
+              <div class="victory-character">
+                <canvas id="victoryCatCanvas" width="220" height="220"></canvas>
+              </div>
+
+              <div class="victory-stats text-center">
+                <div class="victory-badge">👑 LEVEL 5 CLEARED 👑</div>
+                <div class="flex justify-around gap-4 max-w-sm mx-auto p-4 bg-black/40 rounded-xl my-4 border border-yellow-500/30">
+                  <div>
+                    <div class="text-xs text-yellow-400">TOTAL SCORE</div>
+                    <div id="vicScore" class="font-mono text-xl font-bold">0</div>
+                  </div>
+                  <div>
+                    <div class="text-xs text-yellow-500">COINS SAVED</div>
+                    <div id="vicCoins" class="font-mono text-xl font-bold">0</div>
+                  </div>
+                </div>
+                <p class="credits-author mb-4">Created by <span class="font-bold text-yellow-400">TANISHQ</span></p>
+              </div>
+
+              <div class="menu-buttons px-6">
+                <button id="btnVictoryPlayAgain" class="btn-primary">PLAY AGAIN</button>
+              </div>
+            </div>
+
+          </div> <!-- /uiOverlay -->
+          
+        </div> <!-- /gameContainer -->
+        
+        <!-- Bottom Phone Notch/Home Bar Mockup -->
+        <div class="bottom-notch-bar">
+          <div class="home-indicator-pill"></div>
+        </div>
+
+      </div> <!-- /game-wrapper -->
+    </div> <!-- /desktop-bg -->
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

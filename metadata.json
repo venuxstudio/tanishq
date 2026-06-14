@@ -1,0 +1,6 @@
+{
+  "name": "SIMBU RUN",
+  "description": "An endless 3D perspective runner browser game featuring Simbu, a cute orange cat, running through beautiful ancient temples.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
